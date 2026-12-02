@@ -6,10 +6,13 @@ import java.text.DecimalFormatSymbols;
 import java.util.List;
 import java.util.Locale;
 
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Unmarshaller;
+
+import ejercicio2.VentasArticulos.Artic;
+import ejercicio2.VentasArticulos.Articulo;
+import ejercicio2.VentasArticulos.Venta;
 
 public class Ejercicio2 {
 
@@ -27,24 +30,24 @@ public class Ejercicio2 {
 		}
 
 		try {
-			// Mapeo directamente con los record usando jackson y me ahorro usar DocumentBuilder e ir buscando los nodos
-			VentasRoot datos = new XmlMapper().readValue(FICHERO, VentasRoot.class);
+			// ## CORRECCION ## Creamos el contexto JAXB a partir de la clase raíz y convertimos el XML en objetos Java con unmarshal
+			JAXBContext contexto = JAXBContext.newInstance(VentasArticulos.class);
+			Unmarshaller unmarshaller = contexto.createUnmarshaller();
+			VentasArticulos datos = (VentasArticulos) unmarshaller.unmarshal(FICHERO);
 
-			List<Articulo> listaArticulos = datos.articulos();
+			List<Articulo> listaArticulos = datos.getArticulos();
 
 			System.out.println("Número de artículos: " + listaArticulos.size());
 
-			// Recorremos cada artículo mapeado
+			// Recorremos cada artículo
 			for (Articulo articulo : listaArticulos) {
-				ArticDetalle detalle = articulo.detalle();
-				String codigo = detalle.codigo();
-				String denominacion = detalle.denominacion();
-				double pvp = detalle.precio();
+				Artic artic = articulo.getArtic();
+				double pvp = artic.getPrecio();
 
 				// CABECERA DEL ARTICULO
 				System.out.println();
-				System.out.println(
-						String.format("Código: %-12s Nombre: %s      PVP: %s", codigo, denominacion, DF.format(pvp)));
+				System.out.println(String.format("Código: %-12s Nombre: %s      PVP: %s", artic.getCodigo(),
+						artic.getDenominacion(), DF.format(pvp)));
 
 				imprimirRegistro("NUM VENTA", "FECHA VENTA", "NOM-CLIENTE", "UNIDADES", "IMPORTE");
 				imprimirSeparador();
@@ -52,21 +55,14 @@ public class Ejercicio2 {
 				int totalUnidadesArticulo = 0;
 				double totalImporteArticulo = 0.0;
 
-				List<Venta> ventas = articulo.ventas();
-
-				// evitando nullpointer
-				if (ventas == null) {
-					continue;
-				}
-
 				// recorriendo las ventas y mostrando los registros
-				for (Venta venta : articulo.ventas()) {
-					double importe = venta.unidades() * pvp;
-					totalUnidadesArticulo += venta.unidades();
+				for (Venta venta : articulo.getVentas()) {
+					double importe = venta.getUnidades() * pvp;
+					totalUnidadesArticulo += venta.getUnidades();
 					totalImporteArticulo += importe;
 
-					imprimirRegistro(venta.numventa(), venta.fecha(), venta.nombrecliente(), venta.unidades(),
-							DF.format(importe));
+					imprimirRegistro(venta.getNumventa(), venta.getFecha(), venta.getNombrecliente(),
+							venta.getUnidades(), DF.format(importe));
 				}
 
 				// Pie de registro
@@ -74,8 +70,8 @@ public class Ejercicio2 {
 				imprimirRegistro("TOTALES", "", "", totalUnidadesArticulo, DF.format(totalImporteArticulo));
 			}
 
-		} catch (Exception e) {
-			System.out.println("Error al procesar el fichero XML: " + e.getMessage());
+		} catch (JAXBException e) {
+			System.out.println("Error al procesar el fichero XML con JAXB: " + e.getMessage());
 			e.printStackTrace();
 		}
 	}
@@ -88,24 +84,4 @@ public class Ejercicio2 {
 	private static void imprimirSeparador() {
 		imprimirRegistro("---------", "-----------", "-------------------------", "---------", "----------");
 	}
-
-	// ---------- Records para parseo de xml
-
-	@JacksonXmlRootElement(localName = "ventasarticulos")
-	private record VentasRoot(
-			@JacksonXmlProperty(localName = "articulo") @JacksonXmlElementWrapper(useWrapping = false) List<Articulo> articulos) {
-	}
-
-	private record Articulo(@JacksonXmlProperty(localName = "artic") ArticDetalle detalle,
-
-			@JacksonXmlProperty(localName = "ventas") List<Venta> ventas) {
-	}
-
-	private record ArticDetalle(String codigo, String denominacion, int stock, double precio) {
-	}
-
-	@JacksonXmlRootElement(localName = "venta")
-	private record Venta(int numventa, int unidades, String nombrecliente, String fecha) {
-	}
-
 }
