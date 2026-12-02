@@ -85,19 +85,26 @@ public class Productos {
 		}
 
 		try (RandomAccessFile ficheroProductos = new RandomAccessFile(FICHERO, "rw")) {
-			long numRegistros = calcularNumRegistros(ficheroProductos);
+			// Acceso directo: el código del producto determina su posición en el fichero
+			long posicionRegistro = (long) (codigoProducto - 1) * BYTES_REGISTRO;
 
-			for (int i = 0; i < numRegistros; i++) {
-				long posicionRegistro = (long) i * BYTES_REGISTRO;
-				ficheroProductos.seek(posicionRegistro);
+			// ## CORRECCION ## sin bucle y saltando directamente al puntero
 
-				int codigoPro = ficheroProductos.readInt();
-
-				if (codigoPro == codigoProducto) {
-					aplicarActualizacion(unidadesVendidas, ficheroProductos, posicionRegistro);
-					break; // Producto encontrado y actualizado, salimos del bucle
-				}
+			// Si la posición queda fuera del fichero, el producto no existe
+			if (posicionRegistro >= ficheroProductos.length()) {
+				System.out.println("No existe el producto con código " + codigoProducto);
+				return;
 			}
+
+			// Saltamos directamente al registro y comprobamos que no es un hueco vacío
+			ficheroProductos.seek(posicionRegistro);
+			int codigoPro = ficheroProductos.readInt();
+			if (codigoPro != codigoProducto) {
+				System.out.println("No existe el producto con código " + codigoProducto);
+				return;
+			}
+
+			aplicarActualizacion(unidadesVendidas, ficheroProductos, posicionRegistro);
 		} catch (Exception e) {
 			System.out.println("Error al actualizar el producto con código " + codigoProducto + ": " + e.getMessage());
 		}
