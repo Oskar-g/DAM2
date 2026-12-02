@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Los scripts de shell se ejecutan en Linux (contenedores): siempre LF
+*.sh text eol=lf

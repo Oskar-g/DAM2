@@ -1,0 +1,40 @@
+# Contenedor Oracle Database 21c XE para la tarea UT2 de AD (usando Docker Desktop) 
+# Comandos para lanzar la bbdd:
+#
+# - arrancar (la primera vez crea la BD y carga los scripts)
+#      docker compose up -d
+# - arrancar (la primera vez crea la BD y carga los scripts)
+#       docker compose logs -f oracle
+# - parar contenedor (conservando los datos)
+#       docker compose stop
+# - parar contenedor (eliminando el volumen y los datos, para instanciar de nuevo limpia)
+#       docker compose down -v
+#
+# Conexión: jdbc:oracle:thin:@//localhost:1521/XEPDB1
+# Credenciales:
+#   usuario:        JARDINERIA / 1234      
+#   Administrador:  SYSTEM / oracle
+
+name: ad-jardineria
+
+services:
+  oracle:
+    build: ./bd
+    image: ad-jardineria-oracle:21
+    container_name: oracle-jardineria
+    environment:
+      ORACLE_PASSWORD: oracle # contraseña de SYS y SYSTEM
+      TZ: Europe/Madrid
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  oracle-data:
