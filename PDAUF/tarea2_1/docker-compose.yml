@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: pdauf-postgres
+    environment:
+      POSTGRES_DB: pdauf
+      POSTGRES_USER: pdauf
+      POSTGRES_PASSWORD: pdauf
+    ports:
+      - "5432:5432"
+    volumes:
+      - pdauf-data:/var/lib/postgresql/data
+
+volumes:
+  pdauf-data:

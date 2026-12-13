@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: pdauf
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pdauf
+    username: pdauf
+    password: pdauf
+  jpa:
+    hibernate:
+      ddl-auto: validate
