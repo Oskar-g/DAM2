@@ -26,3 +26,17 @@ replay_pid*
 # Maven / Eclipse build output
 target/
 bin/
+
+# Eclipse / STS
+.metadata/
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+.sts4-cache/
+.apt_generated/
+.apt_generated_tests/
+.recommenders/
+.loadpath
+*.launch
