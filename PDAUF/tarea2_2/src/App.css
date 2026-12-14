@@ -1,0 +1,39 @@
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #1f6fb2;
+  margin-bottom: 16px;
+}
+
+.cabecera span {
+  margin-right: 12px;
+}
+
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 300px;
+  margin: 40px auto;
+}
+
+.login label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.error {
+  color: #c62828;
+  background: #fdecea;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}

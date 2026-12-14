@@ -1,0 +1,30 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #222;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 6px 10px;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #1f6fb2;
+  border-radius: 6px;
+  background: #1f6fb2;
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.peligro {
+  border-color: #c62828;
+  background: #c62828;
+}
